@@ -1,0 +1,29 @@
+# Project configuration
+project:
+  name: "FX Forecast & Risk Intelligence Platform"
+  pairs:
+    - "USDZAR"
+    - "EURUSD"
+  start_date: "2000-01-01"
+  end_date: "present"
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  features_data: "data/features"
+
+data:
+  frequency: "daily"
+  source: "BIS"          # BIS | UNIRATE
+  bis:
+    base_url: "https://stats.bis.org/api/v1/data/WS_XRU/D.."
+    # We will verify the exact BIS series keys in Task 2
+
+split:
+  train_end: "2018-12-31"
+  validation_end: "2021-12-31"
+  # test = everything after validation_end
+
+backtest:
+  origins_step: 5        # forecast every 5 business days
+  horizons: [1, 5, 10, 20]
