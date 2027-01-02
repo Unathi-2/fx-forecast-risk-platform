@@ -6,6 +6,7 @@ Source: Federal Reserve Economic Data (FRED), St. Louis Fed.
 Series: DEXSFUS (ZAR per USD), DEXUSEU (USD per EUR).
 """
 
+import numpy as np
 import io
 import json
 from datetime import datetime, timezone
@@ -46,18 +47,20 @@ def build_clean_frame() -> pd.DataFrame:
     df.index.name = "date"
 
     # Log returns. First row will be NaN by construction.
-    df["usdzar_ret"] = (df["usdzar"] / df["usdzar"].shift(1)).apply(
-        lambda x: __import__("math").log(x) if pd.notna(x) else float("nan")
-    )
-    df["eurusd_ret"] = (df["eurusd"] / df["eurusd"].shift(1)).apply(
-        lambda x: __import__("math").log(x) if pd.notna(x) else float("nan")
-    )
+    df["usdzar_ret"] = np.log(df["usdzar"] / df["usdzar"].shift(1))
+    df["eurusd_ret"] = np.log(df["eurusd"] / df["eurusd"].shift(1))
 
     return df
 
 
 def save_with_provenance(df: pd.DataFrame) -> None:
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    if RAW_DIR.exists() and not RAW_DIR.is_dir():
+    raise RuntimeError(
+        f"{RAW_DIR} exists but is not a directory. "
+        "Inspect with `ls -la` and remove the file before re-running."
+    )
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+
     out_path = RAW_DIR / "fx_prices_returns.parquet"
     df.to_parquet(out_path)
 
